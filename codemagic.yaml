@@ -26,7 +26,8 @@ workflows:
           eas build \
             --platform ios \
             --profile preview \
-            --non-interactive
+            --non-interactive \
+            --no-wait
 
     artifacts:
       - "**/*.ipa"
