@@ -18,16 +18,20 @@ workflows:
 
       - name: Check Expo login
         script: |
-          echo "Token length: ${#EXPO_TOKEN}"
           eas whoami
+
+      - name: Setup Apple credentials
+        script: |
+          eas credentials \
+            --platform ios \
+            --non-interactive
 
       - name: Build iOS IPA via EAS
         script: |
           eas build \
             --platform ios \
             --profile preview \
-            --non-interactive \
-            --no-wait
+            --non-interactive
 
     artifacts:
       - "**/*.ipa"
