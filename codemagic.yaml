@@ -1,0 +1,116 @@
+workflows:
+
+  # ─── iOS — EAS Build (RECOMMENDED — no ios/ folder needed) ──────────────────
+  ios-eas-build:
+    name: iOS EAS Build (IPA for device)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 20.11.0
+      vars:
+        EXPO_TOKEN: Encrypted(YOUR_EXPO_TOKEN_HERE)
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm install
+      - name: Install EAS CLI
+        script: |
+          npm install -g eas-cli
+      - name: Build iOS IPA via EAS
+        script: |
+          eas build \
+            --platform ios \
+            --profile preview:device \
+            --non-interactive \
+            --no-wait
+    publishing:
+      email:
+        recipients:
+          - ranjithrajendran2510@gmail.com
+
+  # ─── iOS — Prebuild + Xcode (ALTERNATIVE — generates ios/ folder first) ─────
+  ios-xcode-build:
+    name: iOS Xcode Build (IPA)
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.personalmanagepro
+      node: 20.11.0
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm install
+
+      - name: Expo Prebuild (generates ios/ folder)
+        script: |
+          npx expo prebuild --clean --platform ios
+
+      - name: Install CocoaPods
+        script: |
+          cd ios && pod install --repo-update
+
+      - name: Build iOS IPA
+        script: |
+          xcodebuild \
+            -workspace ios/PersonalManagePro.xcworkspace \
+            -scheme PersonalManagePro \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ios/build/PersonalManagePro.xcarchive \
+            clean archive \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$APPLE_TEAM_ID
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath ios/build/PersonalManagePro.xcarchive \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -exportPath ios/build/output
+
+    artifacts:
+      - ios/build/output/*.ipa
+      - ios/build/**/*.ipa
+
+    publishing:
+      email:
+        recipients:
+          - ranjithrajendran2510@gmail.com
+
+  # ─── Android APK (for testing on Android device) ────────────────────────────
+  android-apk:
+    name: Android APK Build
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      node: 20.11.0
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm install
+
+      - name: Expo Prebuild Android
+        script: |
+          npx expo prebuild --clean --platform android
+
+      - name: Set up local.properties
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+
+      - name: Build APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+    artifacts:
+      - android/app/build/outputs/**/*.apk
+
+    publishing:
+      email:
+        recipients:
+          - ranjithrajendran2510@gmail.com
+
