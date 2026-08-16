@@ -5,8 +5,8 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       node: 20.11.0
-      vars:
-        EXPO_TOKEN: $EXPO_TOKEN
+      groups:
+        - EXPO_TOKEN
     scripts:
       - name: Install npm dependencies
         script: |
@@ -18,13 +18,12 @@ workflows:
 
       - name: Check Expo login
         script: |
-          echo "EXPO_TOKEN length: ${#EXPO_TOKEN}"
-          echo "Checking login..."
-          EXPO_TOKEN=$EXPO_TOKEN eas whoami
+          echo "Token length: ${#EXPO_TOKEN}"
+          eas whoami
 
       - name: Build iOS IPA via EAS
         script: |
-          EXPO_TOKEN=$EXPO_TOKEN eas build \
+          eas build \
             --platform ios \
             --profile preview \
             --non-interactive
