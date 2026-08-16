@@ -5,6 +5,8 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       node: 20.11.0
+      vars:
+        EXPO_TOKEN: $EXPO_TOKEN
     scripts:
       - name: Install npm dependencies
         script: |
@@ -14,16 +16,18 @@ workflows:
         script: |
           npm install -g eas-cli@latest
 
-      - name: EAS Login and Build iOS
+      - name: Check Expo login
         script: |
-          echo "Logging in to Expo..."
-          npx eas-cli whoami --token $EXPO_TOKEN
-          echo "Starting EAS build..."
-          npx eas-cli build \
+          echo "EXPO_TOKEN length: ${#EXPO_TOKEN}"
+          echo "Checking login..."
+          EXPO_TOKEN=$EXPO_TOKEN eas whoami
+
+      - name: Build iOS IPA via EAS
+        script: |
+          EXPO_TOKEN=$EXPO_TOKEN eas build \
             --platform ios \
             --profile preview \
-            --non-interactive \
-            --token $EXPO_TOKEN
+            --non-interactive
 
     artifacts:
       - "**/*.ipa"
